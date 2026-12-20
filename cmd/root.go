@@ -284,14 +284,29 @@ var commandCatalog = []commandSpec{
 	{
 		name:    "new",
 		usage:   "sth new <category>/<name>",
-		summary: "Scaffold a compliant skill in <category>/<name>/SKILL.md",
+		summary: "Draft a skill with usage, safety and demo sections",
 		details: []string{
-			"Creates the full directory path and a prefilled SKILL.md with name and description front matter plus a ## Usage section.",
+			"Creates the full directory path and a prefilled SKILL.md with name and description front matter plus usage, safety and test prompts. Replace the TODOs and run sth check.",
 			"Refuses to overwrite an existing directory. Each path segment may contain letters, digits, hyphens, and underscores.",
 		},
 		examples: []string{
 			"sth new prompts/code-review",
 		},
+	},
+	{
+		name:    "check",
+		usage:   "sth check <directory|SKILL.md> [--ai|--codex] [--strict] [--json] | sth check --demo | sth check --codex-job <file> --calls <count> [--json]",
+		summary: "Review a local skill for security risks and authoring quality",
+		details: []string{
+			"By default, checks the folder offline. Never runs scripts.",
+			"--ai sends SKILL.md instructions and up to 5 demo cases to OpenAI using OPENAI_API_KEY (two paid requests per case).",
+			"--codex uses two isolated Codex CLI sessions per case with your ChatGPT plan. Review the skill and examples before sending them.",
+			"--codex-job runs the exact number of approved calls for a test exported by STH. Import the .report.json file from the same directory.",
+			"Errors and incomplete scans fail. --strict also fails on warnings. Review matches in context.",
+			"--demo compares a draft and a worked example without writing files.",
+		},
+		examples: []string{"sth check prompts/code-review", "sth check --demo", "sth check skills/sample --ai", "sth check skills/sample --strict --json"},
+		flags:    []string{"--strict", "--json", "--demo", "--ai", "--codex", "--codex-job", "--calls"},
 	},
 	{
 		name:    "alpha",
@@ -329,6 +344,7 @@ var commandCatalog = []commandSpec{
 		summary: "Connect AI agents to local or shared STH assets through MCP",
 		details: []string{
 			"sth mcp starts the MCP stdio server (library_search, library_get, library_save, asset_search, asset_get). Without an account, it uses only local project data.",
+			"With an assigned STH Cloud license and permissions, skill_correction drafts private tests and skill_regression exchanges Codex jobs and reports. The dashboard handles both approvals.",
 			"STH_MCP_LOCAL_ONLY=1 forces local mode even when a Cloud connection exists.",
 			"sth mcp install writes ./.mcp.json for Claude Code and shows the configuration to paste into Codex (~/.codex/config.toml) and Gemini (~/.gemini/settings.json).",
 			"After `sth login`, agents can also use the active organization's library under control-plane role and quota rules.",
@@ -598,6 +614,8 @@ func (a *app) run(args []string) error {
 		err = a.runPack(args[1:])
 	case "catalog":
 		err = a.runCatalog(args[1:])
+	case "check":
+		err = a.runCheck(args[1:])
 	case "new":
 		err = a.runNew(args[1:])
 	case "alpha":
@@ -663,7 +681,7 @@ func (a *app) run(args []string) error {
 // when main returns (this is the last call before exit), so we'd lose nearly
 // every record.
 func (a *app) reportCloudUsageBestEffort(command string) {
-	if command == "bridge" || command == "pack" || command == "login" || command == "logout" || command == "version" || command == "help" || command == "telemetry" {
+	if command == "check" || command == "bridge" || command == "pack" || command == "login" || command == "logout" || command == "version" || command == "help" || command == "telemetry" {
 		return
 	}
 	mode := sthfs.TelemetryModeActive()

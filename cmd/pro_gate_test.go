@@ -81,9 +81,13 @@ func setupEntitlementsServer(t *testing.T, handler stdhttp.HandlerFunc) *httptes
 	return srv
 }
 
+func testEntitlementExpiry() string {
+	return time.Now().UTC().Add(30 * 24 * time.Hour).Format(time.RFC3339)
+}
+
 func TestEnforceCapability_LiveAllowsWhenCapPresent(t *testing.T) {
-	setupEntitlementsServer(t, func(w stdhttp.ResponseWriter, _ *stdhttp.Request) {
-		_, _ = io.WriteString(w, `{"plan":"pro","expires_at":"2026-12-31T23:59:59Z","capabilities":["pack_init"]}`)
+	setupEntitlementsServer(t, func(response stdhttp.ResponseWriter, _ *stdhttp.Request) {
+		_, _ = io.WriteString(response, `{"plan":"pro","expires_at":"`+testEntitlementExpiry()+`","capabilities":["pack_init"]}`)
 	})
 	a := &app{}
 	if err := a.enforceCapability(context.Background(), "pack_init"); err != nil {
@@ -100,8 +104,8 @@ func TestEnforceCapability_LiveAllowsWhenCapPresent(t *testing.T) {
 }
 
 func TestEnforceCapability_LiveDeniesWhenCapMissing(t *testing.T) {
-	setupEntitlementsServer(t, func(w stdhttp.ResponseWriter, _ *stdhttp.Request) {
-		_, _ = io.WriteString(w, `{"plan":"starter","expires_at":"2026-12-31T23:59:59Z","capabilities":[]}`)
+	setupEntitlementsServer(t, func(response stdhttp.ResponseWriter, _ *stdhttp.Request) {
+		_, _ = io.WriteString(response, `{"plan":"starter","expires_at":"`+testEntitlementExpiry()+`","capabilities":[]}`)
 	})
 	a := &app{}
 	err := a.enforceCapability(context.Background(), "pack_init")
@@ -189,8 +193,8 @@ func TestEnforceCapability_Unauthorized_ClearsKey(t *testing.T) {
 func TestEnforceCapability_GenericCapability_MultiTarget(t *testing.T) {
 	// Wire 2 will gate multi-target install behind "multi_target". Make
 	// sure the helper distinguishes capabilities correctly.
-	setupEntitlementsServer(t, func(w stdhttp.ResponseWriter, _ *stdhttp.Request) {
-		_, _ = io.WriteString(w, `{"plan":"pro","expires_at":"2026-12-31T23:59:59Z","capabilities":["multi_target"]}`)
+	setupEntitlementsServer(t, func(response stdhttp.ResponseWriter, _ *stdhttp.Request) {
+		_, _ = io.WriteString(response, `{"plan":"pro","expires_at":"`+testEntitlementExpiry()+`","capabilities":["multi_target"]}`)
 	})
 	a := &app{}
 	if err := a.enforceCapability(context.Background(), "multi_target"); err != nil {
@@ -202,8 +206,8 @@ func TestEnforceCapability_GenericCapability_MultiTarget(t *testing.T) {
 }
 
 func TestEnforceProGate_DelegatesToEnforceCapability_PackInit(t *testing.T) {
-	setupEntitlementsServer(t, func(w stdhttp.ResponseWriter, _ *stdhttp.Request) {
-		_, _ = io.WriteString(w, `{"plan":"pro","expires_at":"2026-12-31T23:59:59Z","capabilities":["pack_init"]}`)
+	setupEntitlementsServer(t, func(response stdhttp.ResponseWriter, _ *stdhttp.Request) {
+		_, _ = io.WriteString(response, `{"plan":"pro","expires_at":"`+testEntitlementExpiry()+`","capabilities":["pack_init"]}`)
 	})
 	a := &app{}
 	if err := a.enforceProGate(context.Background()); err != nil {

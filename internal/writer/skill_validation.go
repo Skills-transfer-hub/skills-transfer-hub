@@ -79,8 +79,12 @@ func validateAntigravitySkillConsumerMetadata(artifactName string, content []byt
 	return nil
 }
 
+func ValidAgentSkillName(name string) bool {
+	return codexSkillNamePattern.MatchString(name) && !strings.Contains(name, "--")
+}
+
 func validateAgentSkillName(consumerName, name string) error {
-	if !codexSkillNamePattern.MatchString(name) || strings.Contains(name, "--") {
+	if !ValidAgentSkillName(name) {
 		return fmt.Errorf("invalid %s skill: name must contain 1 to 64 characters from a-z, 0-9, and hyphens, with no leading, trailing, or consecutive hyphen", consumerName)
 	}
 	return nil

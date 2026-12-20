@@ -102,6 +102,7 @@ func newLibraryMCPServer() *mcp.Server {
 		Name:        "asset_get",
 		Description: "Fetch one package or library asset returned by asset_search.",
 	}, handleAssetGet)
+	addSkillTools(server)
 	return server
 }
 
@@ -288,6 +289,7 @@ func handleLibraryGet(
 	if source != "" {
 		header += "\nsource: " + source
 	}
+	header += sharedSkillVersion(ctx, item)
 	return mcpTextResult(header + "\n\n" + item.Body), nil, nil
 }
 

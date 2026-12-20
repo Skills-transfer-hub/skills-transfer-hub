@@ -373,3 +373,10 @@ func (c *Client) RequestAlphaAccess(ctx context.Context, profile fs.ProjectProfi
 	}
 	return out, nil
 }
+
+func SkillCheckURL() string {
+	if CloudBaseURL() != defaultCloudBaseURL {
+		return ""
+	}
+	return strings.TrimSuffix(defaultCloudBaseURL, "/cli") + "/sth-skill-check"
+}
