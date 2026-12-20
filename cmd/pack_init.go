@@ -6,6 +6,7 @@ import (
 	"os"
 	"path/filepath"
 
+	"sth/internal/skillcheck"
 	"sth/internal/tui"
 )
 
@@ -82,13 +83,18 @@ func (a *app) runPackInit(args []string) error {
 		return err
 	}
 
+	sample := "skills/sample"
+	if layout == packLayoutFlat {
+		sample = "sample-skill"
+	}
 	a.writeStdout(
 		"",
 		fmt.Sprintf("Pack scaffolded in %s.", targetDir),
 		"Next steps:",
 		"  1. cd "+targetDir,
-		"  2. git init && git add . && git commit -m \"initial pack\"",
-		"  3. Publish to your Git provider, then point a consumer at it with `sth init`.",
+		"  2. sth check "+sample,
+		"  3. git init && git add . && git commit -m \"initial pack\"",
+		"  4. Publish to your Git provider, then point a consumer at it with `sth init`.",
 	)
 	return validatePack(targetDir, layout)
 }
@@ -136,9 +142,9 @@ func scaffoldPack(targetDir, name, layout string) error {
 
 	switch layout {
 	case packLayoutFlat:
-		files["sample-skill/SKILL.md"] = sampleSkillContent("sample-skill", "Minimal skill example.")
+		files["sample-skill/SKILL.md"] = skillcheck.Example("sample-skill")
 	case packLayoutMultiStack:
-		files["skills/sample/SKILL.md"] = sampleSkillContent("sample", "Multi-stack skill example.")
+		files["skills/sample/SKILL.md"] = skillcheck.Example("sample")
 		files["agents/sample.md"] = sampleAgentContent("sample")
 		files["commands/sample.md"] = sampleCommandContent("sample")
 		files["common/instructions/sample.instructions.md"] = sampleInstructionContent()
@@ -228,19 +234,6 @@ func renderManifest(name, layout string) string {
   "schema_version": 1
 }
 `, name, layout, supportedTargets)
-}
-
-func sampleSkillContent(name, description string) string {
-	return fmt.Sprintf(`---
-name: %s
-description: %s
----
-
-# %s
-
-Describe the skill and its usage here. You can add supporting files in the
-`+"`references/`"+` folder next to this SKILL.md.
-`, name, description, name)
 }
 
 func sampleAgentContent(name string) string {

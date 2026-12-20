@@ -71,6 +71,18 @@ description: TODO — describe what this skill does and when to use it
 
 ## Usage
 
-TODO — describe how to invoke this skill.
+TODO — specify the required input, steps and expected output format.
+
+## Safety
+
+TODO — define allowed data, actions that need confirmation and when to stop.
+
+## Demo
+
+Input: TODO — give a realistic request with fictional data.
+Expected: TODO — show the exact result to check.
+
+Input: TODO — try missing data or a request outside the scope.
+Expected: TODO — show what to ask or decline.
 `, name)
 }
