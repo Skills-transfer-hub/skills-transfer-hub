@@ -344,6 +344,7 @@ var commandCatalog = []commandSpec{
 		summary: "Connect AI agents to local or shared STH assets through MCP",
 		details: []string{
 			"sth mcp starts the MCP stdio server (library_search, library_get, library_save, asset_search, asset_get). Without an account, it uses only local project data.",
+			"With an assigned STH Cloud license and permissions, skill_correction drafts private tests and skill_regression exchanges Codex jobs and reports. The dashboard handles both approvals.",
 			"STH_MCP_LOCAL_ONLY=1 forces local mode even when a Cloud connection exists.",
 			"sth mcp install writes ./.mcp.json for Claude Code and shows the configuration to paste into Codex (~/.codex/config.toml) and Gemini (~/.gemini/settings.json).",
 			"After `sth login`, agents can also use the active organization's library under control-plane role and quota rules.",

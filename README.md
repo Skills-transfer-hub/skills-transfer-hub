@@ -24,7 +24,7 @@ Le flux actuel est centré sur le projet courant, pas sur une configuration part
 - `sth catalog init [--force]` génère `SKILLS.md` à partir de la structure `category/skill/SKILL.md` du dépôt courant ; le catalogue produit est directement consommable par `sth list`
 - `sth pack init` initialise gratuitement et hors ligne un dépôt de packs Git
 - `sth pack promote <library-id> [--output skills/<slug>] [--dry-run] [--yes]` transforme volontairement un élément de `.sth/local/code/library.json` en bundle Git multi-fichiers, sans commit ni push
-- `sth mcp` expose `library_search`, `library_get`, `library_save`, `asset_search` et `asset_get`. Sans compte, les données restent sous `.sth/local/code/`; `STH_MCP_LOCAL_ONLY=1` force ce mode
+- `sth mcp` expose `library_search`, `library_get`, `library_save`, `asset_search` et `asset_get`. Avec une licence STH Cloud attribuée et les droits nécessaires, `skill_correction` prépare un test privé et `skill_regression` échange les fichiers de test et les résultats de Codex. Les deux validations restent dans le tableau de bord. Sans compte, les données restent sous `.sth/local/code/`. `STH_MCP_LOCAL_ONLY=1` force ce mode
 - `sth bridge --stdio` expose à STH Code le protocole JSON-RPC versionné (`status`, catalogue, preview/install/update/remove et `promote.preview`/`promote`). Toute mutation exige une confirmation explicite
 - `sth update self` vérifie et applique la dernière release GitHub stable compatible avec la plateforme courante
 - `sth status [--json]` montre l'état (à jour, obsolète, modifié-localement) de chaque ressource installée, avec sa source quand plusieurs providers sont configurés
